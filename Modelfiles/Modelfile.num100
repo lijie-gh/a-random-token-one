@@ -1,12 +1,15 @@
-# 随机数模型 · 0~100（num100）
-# 用法（在仓库根目录）：
+# 随机0~100模型 · 0~100（单 token 输出）
+# Random 0~100 model - 0-100, single-token output
+#   git clone https://github.com/lijie-gh/a-random-token-one && cd a-random-token-one
 #   ollama create random-num100 -f Modelfiles/Modelfile.num100
-#   ollama run  random-num100 "随便说点什么"
-# 想换量化档位：把下面 FROM 那行的文件名改成 ../gguf/ 里任意一个即可。
-FROM ../gguf/random-num100-Q4_K_M.gguf
+#   ollama run  random-num100 "随便说点什么"      # → 一个 0~100 里的值 / one value from 0~100
+# 换档位就改 FROM / switch tier by editing FROM
+FROM ./gguf/random-num100-Q2_K.gguf
 
-# 关键：top_k 至少 101（取值个数）、top_p 必须为 1.0。
-# 用默认的 top_k=40 / top_p=0.9 时，只有约 36 个取值可能被抽到。
+# 关键：top_k 必须 ≥ 候选个数（这里 101）、top_p 必须 1.0、repeat_penalty 必须 1.0。
+# 否则采样器会砍掉尾部概率，某些取值永远抽不到（见 README 实测）。
+# 这个版本会抽完一个字符立刻 EOS，所以不需要 num_predict。
+# Required: top_k >= 101, top_p = 1.0, repeat_penalty = 1.0. EOS comes right after one token.
 PARAMETER temperature      1.0
 PARAMETER top_k            101
 PARAMETER top_p            1.0

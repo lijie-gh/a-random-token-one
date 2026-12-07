@@ -1,0 +1,19 @@
+# 随机A~Z模型 · 大写 A~Z（单 token 输出）
+# Random A~Z model - A-Z, single-token output
+#   git clone https://github.com/lijie-gh/a-random-token-one && cd a-random-token-one
+#   ollama create random-upper -f Modelfiles/Modelfile.upper
+#   ollama run  random-upper "随便说点什么"      # → 一个 A~Z 里的值 / one value from A~Z
+# 换档位就改 FROM / switch tier by editing FROM
+FROM ./gguf/random-upper-Q2_K.gguf
+
+# 关键：top_k 必须 ≥ 候选个数（这里 26）、top_p 必须 1.0、repeat_penalty 必须 1.0。
+# 否则采样器会砍掉尾部概率，某些取值永远抽不到（见 README 实测）。
+# 这个版本会抽完一个字符立刻 EOS，所以不需要 num_predict。
+# Required: top_k >= 26, top_p = 1.0, repeat_penalty = 1.0. EOS comes right after one token.
+PARAMETER temperature      1.0
+PARAMETER top_k            26
+PARAMETER top_p            1.0
+PARAMETER min_p            0.0
+PARAMETER repeat_penalty   1.0
+PARAMETER presence_penalty 0.0
+PARAMETER frequency_penalty 0.0

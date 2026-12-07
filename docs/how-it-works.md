@@ -1,6 +1,8 @@
-# 这个模型为什么能用 0 次训练做到「随机吐一个数」
+# 这个模型为什么能用 0 次训练做到「随机吐一个字符」
 
-`random-number-gguf` 不是「训练了一个随机数生成器」，而是**把概率分布手写进权重里**。
+> 仓库 / Repo：<https://github.com/lijie-gh/a-random-token-one> · HuggingFace 镜像：<https://huggingface.co/lijie1228/a-random-token-one>
+
+`a-random-token-one` 不是「训练了一个随机数生成器」，而是**把概率分布手写进权重里**。
 它本质上是一台「只会让采样器在 N 个等高的柱子里选一个」的机器。
 
 下面所有数字都是真实的：可以用 `python tools/make_random_gguf.py --inspect <文件>` 复现。
