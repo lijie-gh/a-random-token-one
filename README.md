@@ -7,8 +7,8 @@
 
 ## 一句话概括 / In one sentence
 
-**六个只吐一个字符就自己停的 GGUF 骰子，零训练、无数据集、无反向传播。**<br>
-**Six GGUF dice that emit exactly one character and stop — zero training, no dataset, no backprop.**
+**七个只吐一个字符就自己停的 GGUF 骰子，零训练、无数据集、无反向传播。**<br>
+**Seven GGUF dice that emit exactly one character and stop — zero training, no dataset, no backprop.**
 
 0/1、0~9、0~100、a~z、A~Z、大小写混合，每次调用都是这些候选里的等概率抽样。<br>
 0/1, 0–9, 0–100, a–z, A–Z and mixed case — every call is an equiprobable draw from that set.
@@ -37,6 +37,7 @@ Files with the same name are byte-identical across both hosts — same SHA-256, 
 | `random-lower` | a~z | 26 | 259 | 591,616 |
 | `random-upper` | A~Z | 26 | 259 | 591,616 |
 | `random-mixed` | a~z + A~Z | 52 | 259 | 591,616 |
+| `random-alnum` | 0~9 + a~z + A~Z | 62 | 259 | 592,128 |
 
 每个模型输出 1 个 token 就吐 EOS，`done_reason` 返回 `stop`，不需要 `num_predict` 兜底。<br>
 Each model emits one token and then EOS, so `done_reason` comes back as `stop` — no `num_predict` babysitting needed.
@@ -130,13 +131,14 @@ All 18 files of the number editions passed (df = 1 / 9 / 100, criterion p ≥ 0.
 | `random-lower` | 26 | 1300 | 26.60 | 0.376 | 无 none |
 | `random-upper` | 26 | 1300 | 16.68 | 0.893 | 无 none |
 | `random-mixed` | 52 | 1560 | 55.20 | 0.319 | 无 none |
+| `random-alnum` | 62 | 620 | 56.80 | 0.629 | 无 none |
 
 每个模型都只吐 1 个字符，长度分布是单点，没有出现空输出或两个字符。<br>
 Each model emits exactly one character — a single-point length distribution, no empty or two-character outputs.
 
 ## 文件与哈希 / Files and hashes
 
-`gguf/` 下 36 个文件（6 个模型 × 6 档），完整 SHA-256 与字节数在 [`MANIFEST.csv`](MANIFEST.csv)。<br>
+`gguf/` 下 42 个文件（7 个模型 × 6 档），完整 SHA-256 与字节数在 [`MANIFEST.csv`](MANIFEST.csv)。<br>
 `gguf/` holds 36 files (6 models × 6 tiers); full SHA-256 and byte counts are in [`MANIFEST.csv`](MANIFEST.csv).
 
 ```bash
@@ -148,6 +150,7 @@ sha256sum -c <(awk -F, 'NR>1{print $3"  "$1}' MANIFEST.csv)
 ```bash
 python tools/make_random_gguf.py random-digit-F16.gguf --pieces "0,1,2,3,4,5,6,7,8,9" --single
 python tools/make_random_gguf.py random-lower-F16.gguf --pieces "a,b,...,z" --single
+python tools/make_random_gguf.py random-alnum-F16.gguf --pieces "0,1,...,9,a,b,...,z,A,B,...,Z" --single
 ```
 
 生成器自带自测：候选 logit 必须严格相等、EOS 必须在候选之内、非候选 token 必须全为 0。<br>
